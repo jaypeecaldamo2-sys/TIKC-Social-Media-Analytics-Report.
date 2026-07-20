@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIKC Social Media Analytics — Jul 13–19, 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"><\/script>
+  <style>
+    :root {
+      --gold:        #D09E00;
+      --gold-light:  #EDC62B;
+      --white:       #FFFFFF;
+      --bg:          #070602;
+      --overlay:     #0E0B04;
+      --gray:        #B6B6B6;
+      --gold-dim:    rgba(208,158,0,0.15);
+      --gold-border: rgba(208,158,0,0.30);
+      --gold-glow:   rgba(237,198,43,0.06);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ─────────────────────────────────────────── */
+    header {
+      background: var(--overlay);
+      border-bottom: 2px solid var(--gold);
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    header img.logo {
+      height: 76px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 0 14px rgba(208,158,0,0.50));
+    }
+    .header-text h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      letter-spacing: 0.02em;
+    }
+    .header-text p {
+      color: var(--gray);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+    .header-badge {
+      margin-left: auto;
+      background: var(--gold-dim);
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      padding: 12px 22px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .header-badge .week   { font-size: 1rem;  font-weight: 700; color: var(--gold-light); }
+    .header-badge .gendate{ font-size: 0.74rem; color: var(--gray); margin-top: 3px; }
+
+    /* ── LAYOUT ──────────────────────────────────────────── */
+    main { max-width: 1200px; margin: 0 auto; padding: 44px 24px; }
+    section { margin-bottom: 56px; }
+    h2.section-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      border-left: 4px solid var(--gold);
+      padding-left: 12px;
+      margin-bottom: 24px;
+    }
+
+    /* ── KPI CARDS ───────────────────────────────────────── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+    }
+    .kpi-card {
+      background: var(--overlay);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 22px 18px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold-glow);
+      pointer-events: none;
+    }
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 36px rgba(208,158,0,0.22);
+    }
+    .kpi-icon  { font-size: 1.5rem; margin-bottom: 8px; }
+    .kpi-value {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      line-height: 1;
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      margin-top: 7px;
+    }
+    .kpi-sub { font-size: 0.71rem; color: var(--gold); margin-top: 5px; }
+
+    /* ── TABLES ──────────────────────────────────────────── */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--gold-border);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    thead tr { background: var(--gold); }
+    thead th {
+      color: var(--bg);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid rgba(208,158,0,0.10); }
+    tbody tr:nth-child(even) { background: rgba(237,198,43,0.03); }
+    tbody tr:hover { background: rgba(237,198,43,0.07); }
+    tbody td { padding: 11px 16px; color: var(--white); }
+    td.muted  { color: var(--gray); font-style: italic; }
+    td.peak   { color: var(--gold-light); font-weight: 800; }
+    tfoot tr  { background: rgba(208,158,0,0.13); border-top: 2px solid var(--gold); }
+    tfoot td  { padding: 12px 16px; font-weight: 800; color: var(--gold-light); }
+    .platform-fb  { color: #5890FF; font-weight: 700; }
+    .platform-ig  { color: #E1306C; font-weight: 700; }
+    .platform-li  { color: #4A90D9; font-weight: 700; }
+
+    /* ── CHART GRID ──────────────────────────────────────── */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 22px;
+    }
+    .chart-card {
+      background: var(--overlay);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .chart-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      margin-bottom: 18px;
+    }
+    .chart-card canvas { max-height: 260px; }
+    .chart-full { grid-column: 1 / -1; }
+
+    /* ── PLATFORM HEADER BAR ─────────────────────────────── */
+    .platform-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 14px 20px;
+      border-radius: 10px;
+      border: 1px solid;
+    }
+    .platform-header.fb { border-color: rgba(88,144,255,0.35); background: rgba(88,144,255,0.05); }
+    .platform-header.ig { border-color: rgba(225,48,108,0.35); background: rgba(225,48,108,0.05); }
+    .platform-header.li { border-color: rgba(74,144,217,0.35); background: rgba(74,144,217,0.05); }
+    .platform-header .pname  { font-weight: 800; font-size: 1rem; }
+    .platform-header .pstats {
+      margin-left: auto;
+      font-size: 0.81rem;
+      color: var(--gray);
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .platform-header .pstats b { color: var(--white); }
+
+    /* ── POST CARDS ──────────────────────────────────────── */
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .post-card {
+      background: var(--overlay);
+      border: 1px solid var(--gold-border);
+      border-radius: 11px;
+      padding: 18px;
+      transition: box-shadow 0.2s;
+    }
+    .post-card:hover { box-shadow: 0 4px 22px rgba(208,158,0,0.15); }
+    .post-meta  { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .post-date  { font-size: 0.74rem; color: var(--gray); background: rgba(182,182,182,0.1); border-radius: 4px; padding: 2px 8px; }
+    .badge      { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; border-radius: 4px; padding: 2px 9px; }
+    .badge-image    { background: rgba(88,144,255,0.14); color: #5890FF; }
+    .badge-video    { background: rgba(255,80,80,0.14);  color: #FF6060; }
+    .badge-reel     { background: rgba(225,48,108,0.14); color: #E1306C; }
+    .badge-carousel { background: rgba(208,158,0,0.18);  color: var(--gold-light); }
+    .badge-multi    { background: rgba(100,210,100,0.14);color: #6ED96E; }
+    .post-topic { font-size: 0.9rem; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+    .post-stats { display: flex; gap: 16px; font-size: 0.78rem; color: var(--gray); margin-top: 8px; flex-wrap: wrap; }
+    .post-stats b { color: var(--gold-light); }
+
+    /* ── INSIGHT CARDS ───────────────────────────────────── */
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .insight-card {
+      background: var(--overlay);
+      border-left: 4px solid var(--gold);
+      border-radius: 0 11px 11px 0;
+      padding: 16px 20px;
+      transition: box-shadow 0.2s;
+    }
+    .insight-card:hover { box-shadow: 0 4px 20px rgba(208,158,0,0.12); }
+    .insight-icon  { font-size: 1.25rem; margin-bottom: 6px; }
+    .insight-title { font-size: 0.76rem; font-weight: 800; color: var(--gold-light); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+    .insight-body  { font-size: 0.83rem; color: var(--gray); line-height: 1.55; }
+
+    /* ── FOOTER ──────────────────────────────────────────── */
+    footer {
+      background: var(--overlay);
+      border-top: 1px solid var(--gold-border);
+      padding: 22px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.77rem;
+      color: var(--gray);
+    }
+    .footer-brand { color: var(--gold); font-weight: 700; font-size: 0.85rem; }
+    .footer-note  { font-style: italic; }
+
+    @media (max-width: 640px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .header-badge { margin-left: 0; }
+      main { padding: 28px 14px; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <img
+    class="logo"
+    src="https://msgsndr-private.storage.googleapis.com/locationPhotos/18221c42-99a6-4c33-bc0b-0b01a726aa95.png"
+    alt="Team Integrity Knowledge Center"
+    onerror="this.style.display='none'"
+  />
+  <div class="header-text">
+    <h1>Social Media Analytics Report</h1>
+    <p>Team Integrity Knowledge Center &nbsp;·&nbsp; Burr Ridge, IL</p>
+  </div>
+  <div class="header-badge">
+    <div class="week">Jul 13 – 19, 2026</div>
+    <div class="gendate">Generated July 20, 2026</div>
+  </div>
+</header>
+
+<main>
+
+<!-- ═══════════════════════════════════════════
+     1 · KPI OVERVIEW
+═══════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">📊 Weekly Performance Overview</h2>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon">👁️</div>
+      <div class="kpi-value">2,065</div>
+      <div class="kpi-label">Total Impressions</div>
+      <div class="kpi-sub">↑ +70.8% vs prior week</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">❤️</div>
+      <div class="kpi-value">49</div>
+      <div class="kpi-label">Total Likes</div>
+      <div class="kpi-sub">Across all platforms</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">👥</div>
+      <div class="kpi-value">+11</div>
+      <div class="kpi-label">Net New Followers</div>
+      <div class="kpi-sub">Instagram only</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🔁</div>
+      <div class="kpi-value">9</div>
+      <div class="kpi-label">Shares / Reposts</div>
+      <div class="kpi-sub">FB:1 · IG:6 · LI:2</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">💬</div>
+      <div class="kpi-value">2</div>
+      <div class="kpi-label">Comments</div>
+      <div class="kpi-sub">Wed + Fri activity</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📝</div>
+      <div class="kpi-value">18</div>
+      <div class="kpi-label">Posts Published</div>
+      <div class="kpi-sub">FB:7 · IG:5 · LI:6</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     2 · PLATFORM COMPARISON
+═══════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">🏆 Platform Comparison</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Platform</th><th>Posts</th><th>Impressions</th>
+          <th>Likes</th><th>Comments</th><th>Shares</th>
+          <th>Net Followers</th><th>Imp / Post</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="platform-fb">📘 Facebook</td>
+          <td>7</td><td>314</td><td>5</td><td>0</td><td>1</td><td>0</td><td>44.9</td>
+        </tr>
+        <tr>
+          <td class="platform-ig">📷 Instagram</td>
+          <td>5</td><td>1,503</td><td>28</td><td>2</td><td>6</td><td>+11</td><td>300.6</td>
+        </tr>
+        <tr>
+          <td class="platform-li">💼 LinkedIn</td>
+          <td>6</td><td>248</td><td>16</td><td>0</td><td>2</td><td>0</td><td>41.3</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>TOTAL</td><td>18</td><td>2,065</td>
+          <td>49</td><td>2</td><td>9</td><td>+11</td><td>—</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     3 · DAILY BREAKDOWN
+═══════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">📅 Daily Breakdown — Jul 13–19, 2026</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Day</th><th>Date</th>
+          <th>FB Imp.</th><th>IG Imp.</th><th>LI Imp.</th>
+          <th>Combined</th><th>Likes</th><th>Comments</th>
+          <th>IG Followers</th><th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Mon</td><td>Jul 13</td>
+          <td>32</td><td>122</td><td>19</td>
+          <td><b>173</b></td>
+          <td>7</td><td>0</td><td>+2</td>
+          <td class="muted">Launch day — GovCon testimonial across all platforms</td>
+        </tr>
+        <tr>
+          <td>Tue</td><td>Jul 14</td>
+          <td>26</td><td>253</td><td>140</td>
+          <td><b>419</b></td>
+          <td>10</td><td>0</td><td>0</td>
+          <td class="muted">IG impressions = delayed Mon engagement; LI AI Brand Lab spike</td>
+        </tr>
+        <tr>
+          <td>Wed</td><td>Jul 15</td>
+          <td>205</td><td>406</td><td>21</td>
+          <td class="peak">🔥 632</td>
+          <td>9</td><td>1</td><td>+3</td>
+          <td class="muted">Peak day — Immigration Policy video / Reel</td>
+        </tr>
+        <tr>
+          <td>Thu</td><td>Jul 16</td>
+          <td>22</td><td>208</td><td>5</td>
+          <td><b>235</b></td>
+          <td>2</td><td>0</td><td>+2</td>
+          <td class="muted">No new posts — residual carry-over from Wed video</td>
+        </tr>
+        <tr>
+          <td>Fri</td><td>Jul 17</td>
+          <td>8</td><td>77</td><td>10</td>
+          <td><b>95</b></td>
+          <td>5</td><td>1</td><td>+3</td>
+          <td class="muted">0% Commission flat-fee promo</td>
+        </tr>
+        <tr>
+          <td>Sat</td><td>Jul 18</td>
+          <td>2</td><td>128</td><td>12</td>
+          <td><b>142</b></td>
+          <td>3</td><td>0</td><td>+1</td>
+          <td class="muted">AI Brand Lab 7-slide carousel — generated all 6 IG shares</td>
+        </tr>
+        <tr>
+          <td>Sun</td><td>Jul 19</td>
+          <td>19</td><td>309</td><td>41</td>
+          <td><b>369</b></td>
+          <td>13</td><td>0</td><td>0</td>
+          <td class="muted">AI Proposal Lab — strong Sunday recovery (+13 likes)</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">TOTAL</td>
+          <td>314</td><td>1,503</td><td>248</td>
+          <td>2,065</td>
+          <td>49</td><td>2</td><td>+11</td><td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     4 · CHARTS
+═══════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">📈 Visual Analytics</h2>
+  <div class="chart-grid">
+
+    <div class="chart-card chart-full">
+      <div class="chart-title">Combined Daily Impressions — All Platforms</div>
+      <canvas id="chartCombinedLine"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Impressions by Platform (Stacked Daily)</div>
+      <canvas id="chartPlatformBar"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Likes by Platform (Stacked Daily)</div>
+      <canvas id="chartLikesBar"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Instagram Follower Growth (Daily)</div>
+      <canvas id="chartIgFollowers"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Shares / Reposts by Platform</div>
+      <canvas id="chartSharesDonut"></canvas>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     5 · POST CATALOG — FACEBOOK
+═══════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">📘 Facebook Post Catalog</h2>
+  <div class="platform-header fb">
+    <span class="pname platform-fb">📘 Facebook</span>
+    <span class="pstats">
+      <span><b>7</b> Posts</span>
+      <span><b>314</b> Impressions</span>
+      <span><b>5</b> Likes</span>
+      <span><b>1</b> Share</span>
+      <span><b>0</b> Net Followers</span>
+    </span>
+  </div>
+  <div class="post-grid">
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Mon Jul 13</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">GovCon / LaTosha Testimonial</div>
+      <div class="post-stats"><span>👁️ <b>32</b> imp.</span><span>❤️ <b>2</b> likes</span><span>💬 0</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Tue Jul 14</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">AI Brand Lab Event Promo</div>
+      <div class="post-stats"><span>👁️ <b>26</b> imp.</span><span>❤️ 0 likes</span><span>💬 0</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Wed Jul 15</span><span class="badge badge-video">Video</span></div>
+      <div class="post-topic">Immigration Policy &amp; Small Business</div>
+      <div class="post-stats"><span>👁️ <b>205</b> imp.</span><span>❤️ <b>1</b> like</span><span>💬 1</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Wed Jul 15</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">2nd Post — Unconfirmed</div>
+      <div class="post-stats"><span style="color:var(--gray);font-style:italic">Impressions included in Wed day total above</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Fri Jul 17</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">0% Commission — Flat-Fee GovCon Services</div>
+      <div class="post-stats"><span>👁️ <b>8</b> imp.</span><span>❤️ 0</span><span>💬 1</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Sat Jul 18</span><span class="badge badge-multi">Multi-Image (7 slides)</span></div>
+      <div class="post-topic">AI Brand Lab Recap &amp; AI Proposal Lab Promo</div>
+      <div class="post-stats"><span>👁️ <b>2</b> imp.</span><span>❤️ 0</span><span>🔁 <b>1</b> share</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Sun Jul 19</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">AI Proposal Lab: Position Your Business to Win</div>
+      <div class="post-stats"><span>👁️ <b>19</b> imp.</span><span>❤️ <b>1</b> like</span><span>💬 0</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     6 · POST CATALOG — INSTAGRAM
+═══════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">📷 Instagram Post Catalog</h2>
+  <div class="platform-header ig">
+    <span class="pname platform-ig">📷 Instagram</span>
+    <span class="pstats">
+      <span><b>5</b> Posts</span>
+      <span><b>1,503</b> Impressions</span>
+      <span><b>28</b> Likes</span>
+      <span><b>6</b> Shares</span>
+      <span><b>+11</b> Net Followers</span>
+    </span>
+  </div>
+  <div class="post-grid">
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Mon Jul 13</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">GovCon / LaTosha Testimonial</div>
+      <div class="post-stats"><span>👁️ <b>122</b> imp.</span><span>❤️ 0</span><span>👥 <b>+2</b> followers</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Wed Jul 15</span><span class="badge badge-reel">Reel</span></div>
+      <div class="post-topic">Immigration Policy &amp; Small Business</div>
+      <div class="post-stats"><span>👁️ <b>406</b> imp.</span><span>❤️ <b>4</b> likes</span><span>👥 <b>+3</b> followers</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Fri Jul 17</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">0% Commission — Flat-Fee GovCon Services</div>
+      <div class="post-stats"><span>👁️ <b>77</b> imp.</span><span>❤️ <b>5</b> likes</span><span>👥 <b>+3</b> followers</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Sat Jul 18</span><span class="badge badge-carousel">Carousel (7 slides)</span></div>
+      <div class="post-topic">AI Brand Lab Recap &amp; AI Proposal Lab Promo</div>
+      <div class="post-stats"><span>👁️ <b>128</b> imp.</span><span>❤️ <b>2</b> likes</span><span>🔁 <b>6</b> shares</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Sun Jul 19</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">AI Proposal Lab: Position Your Business to Win</div>
+      <div class="post-stats"><span>👁️ <b>309</b> imp.</span><span>❤️ <b>9</b> likes</span><span>💬 1</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     7 · POST CATALOG — LINKEDIN
+═══════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">💼 LinkedIn Post Catalog</h2>
+  <div class="platform-header li">
+    <span class="pname platform-li">💼 LinkedIn</span>
+    <span class="pstats">
+      <span><b>6</b> Posts</span>
+      <span><b>248</b> Impressions</span>
+      <span><b>16</b> Likes</span>
+      <span><b>2</b> Reposts</span>
+      <span><b>0</b> Net Followers</span>
+    </span>
+  </div>
+  <div class="post-grid">
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Mon Jul 13</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">GovCon / LaTosha Testimonial</div>
+      <div class="post-stats"><span>👁️ <b>19</b> imp.</span><span>❤️ <b>5</b> likes</span><span>💬 0</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Tue Jul 14</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">AI Brand Lab Event Promo</div>
+      <div class="post-stats"><span>👁️ <b>140</b> imp.</span><span>❤️ <b>3</b> likes</span><span>💬 0</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Wed Jul 15</span><span class="badge badge-video">Video</span></div>
+      <div class="post-topic">Immigration Policy &amp; Small Business</div>
+      <div class="post-stats"><span>👁️ <b>21</b> imp.</span><span>❤️ <b>4</b> likes</span><span>💬 0</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Fri Jul 17</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">0% Commission — Flat-Fee GovCon Services</div>
+      <div class="post-stats"><span>👁️ <b>10</b> imp.</span><span>❤️ 0</span><span>🔁 <b>2</b> reposts</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Sat Jul 18</span><span class="badge badge-multi">Multi-Image (7 slides)</span></div>
+      <div class="post-topic">AI Brand Lab Recap &amp; AI Proposal Lab Promo</div>
+      <div class="post-stats"><span>👁️ <b>12</b> imp.</span><span>❤️ <b>1</b> like</span><span>💬 0</span></div>
+    </div>
+    <div class="post-card">
+      <div class="post-meta"><span class="post-date">Sun Jul 19</span><span class="badge badge-image">Image</span></div>
+      <div class="post-topic">AI Proposal Lab: Position Your Business to Win</div>
+      <div class="post-stats"><span>👁️ <b>41</b> imp.</span><span>❤️ <b>3</b> likes</span><span>💬 0</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     8 · STRATEGIC INSIGHTS
+═══════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">💡 Strategic Insights</h2>
+  <div class="insight-grid">
+    <div class="insight-card">
+      <div class="insight-icon">🔥</div>
+      <div class="insight-title">Wednesday Dominance</div>
+      <div class="insight-body">Jul 15 was the peak day with 632 combined impressions — 30.6% of the entire week's reach in a single day, powered by the Immigration Policy video.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon">📷</div>
+      <div class="insight-title">Instagram Leads Reach</div>
+      <div class="insight-body">Instagram drove 72.8% of all impressions (1,503 of 2,065), is the only platform with net follower growth (+11), and generated 66.7% of all shares (6 of 9).</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon">🎬</div>
+      <div class="insight-title">Video = Reach Multiplier</div>
+      <div class="insight-body">Wednesday's Immigration Policy Reel on Instagram generated 406 impressions in one day — the highest single-platform single-day figure all week.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon">📅</div>
+      <div class="insight-title">Sunday Bounce-Back</div>
+      <div class="insight-body">After Saturday's low (142 impressions), Sunday recovered to 369 — the AI Proposal Lab post generated the most Sunday engagement with 13 likes combined.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon">⚡</div>
+      <div class="insight-title">LinkedIn Sleeper: Tuesday</div>
+      <div class="insight-body">The Tuesday AI Brand Lab post drove 140 of 248 total LinkedIn impressions (56.5%) — the B2B audience responds strongly to professional event content.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon">📉</div>
+      <div class="insight-title">Facebook Organic Reach Gap</div>
+      <div class="insight-body">Facebook averages only 44.9 imp/post vs Instagram's 300.6. Consider boosting the Immigration Policy video and Sunday AI Proposal Lab post on Facebook.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon">🔁</div>
+      <div class="insight-title">Carousels Drive Shares</div>
+      <div class="insight-body">Saturday's 7-slide AI Brand Lab carousel was responsible for all 6 Instagram shares — carousel/multi-image formats are TIKC's most share-worthy format.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon">📆</div>
+      <div class="insight-title">No-Post Thursday Still Delivered</div>
+      <div class="insight-body">Thursday generated 235 impressions with zero new posts — all carry-over from Wednesday's video, confirming strong multi-day impression tails for quality content.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon">📈</div>
+      <div class="insight-title">+70.8% Week-over-Week</div>
+      <div class="insight-body">Total impressions grew 70.8% vs the prior 7-day period — a strong signal that content quality, cadence, and topic relevance are all trending in the right direction.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-brand">Team Integrity Knowledge Center</span>
+  <span class="footer-note">Confidential · Analytics period: Jul 13–19, 2026 · Generated Jul 20, 2026</span>
+</footer>
+
+<!-- CHART.JS -->
+<script>
+  const DAYS   = ['Mon 7/13','Tue 7/14','Wed 7/15','Thu 7/16','Fri 7/17','Sat 7/18','Sun 7/19'];
+  const FB_IMP = [32, 26, 205, 22, 8, 2, 19];
+  const IG_IMP = [122, 253, 406, 208, 77, 128, 309];
+  const LI_IMP = [19, 140, 21, 5, 10, 12, 41];
+  const COMB   = [173, 419, 632, 235, 95, 142, 369];
+  const FB_LK  = [2, 0, 1, 1, 0, 0, 1];
+  const IG_LK  = [0, 7, 4, 1, 5, 2, 9];
+  const LI_LK  = [5, 3, 4, 0, 0, 1, 3];
+  const IG_FOL = [2, 0, 3, 2, 3, 1, 0];
+
+  const GOLD  = '#D09E00';
+  const GOLDL = '#EDC62B';
+  const FB_C  = 'rgba(88,144,255,0.80)';
+  const IG_C  = 'rgba(225,48,108,0.80)';
+  const LI_C  = 'rgba(74,144,217,0.80)';
+  const GRAY  = '#B6B6B6';
+  const BG    = '#0E0B04';
+
+  Chart.defaults.color       = GRAY;
+  Chart.defaults.borderColor = 'rgba(208,158,0,0.15)';
+
+  const scaleOpts = {
+    x: { ticks: { color: GRAY }, grid: { color: 'rgba(208,158,0,0.08)' } },
+    y: { ticks: { color: GRAY }, grid: { color: 'rgba(208,158,0,0.10)' } }
+  };
+  const legend = (show=true) => ({ legend: { display: show, labels: { color: GRAY, padding: 14, font: { size: 11 } } } });
+
+  /* 1. Combined line */
+  new Chart(document.getElementById('chartCombinedLine'), {
+    type: 'line',
+    data: {
+      labels: DAYS,
+      datasets: [{
+        label: 'Combined Impressions',
+        data: COMB,
+        borderColor: GOLDL,
+        backgroundColor: 'rgba(237,198,43,0.10)',
+        borderWidth: 3,
+        pointRadius: 7,
+        pointBackgroundColor: GOLDL,
+        pointBorderColor: BG,
+        pointBorderWidth: 2,
+        fill: true,
+        tension: 0.38
+      }]
+    },
+    options: { plugins: legend(false), scales: scaleOpts }
+  });
+
+  /* 2. Platform stacked bar */
+  const stackedScales = {
+    x: { ...scaleOpts.x, stacked: true },
+    y: { ...scaleOpts.y, stacked: true }
+  };
+  new Chart(document.getElementById('chartPlatformBar'), {
+    type: 'bar',
+    data: {
+      labels: DAYS,
+      datasets: [
+        { label: 'Facebook',  data: FB_IMP, backgroundColor: FB_C, borderRadius: 3 },
+        { label: 'Instagram', data: IG_IMP, backgroundColor: IG_C, borderRadius: 3 },
+        { label: 'LinkedIn',  data: LI_IMP, backgroundColor: LI_C, borderRadius: 3 }
+      ]
+    },
+    options: { plugins: legend(), scales: stackedScales }
+  });
+
+  /* 3. Likes stacked bar */
+  new Chart(document.getElementById('chartLikesBar'), {
+    type: 'bar',
+    data: {
+      labels: DAYS,
+      datasets: [
+        { label: 'Facebook',  data: FB_LK, backgroundColor: FB_C, borderRadius: 3 },
+        { label: 'Instagram', data: IG_LK, backgroundColor: IG_C, borderRadius: 3 },
+        { label: 'LinkedIn',  data: LI_LK, backgroundColor: LI_C, borderRadius: 3 }
+      ]
+    },
+    options: { plugins: legend(), scales: stackedScales }
+  });
+
+  /* 4. IG follower growth bar */
+  new Chart(document.getElementById('chartIgFollowers'), {
+    type: 'bar',
+    data: {
+      labels: DAYS,
+      datasets: [{
+        label: 'New IG Followers',
+        data: IG_FOL,
+        backgroundColor: IG_C,
+        borderRadius: 6
+      }]
+    },
+    options: { plugins: legend(false), scales: scaleOpts }
+  });
+
+  /* 5. Shares donut */
+  new Chart(document.getElementById('chartSharesDonut'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Facebook (1)','Instagram (6)','LinkedIn (2)'],
+      datasets: [{
+        data: [1, 6, 2],
+        backgroundColor: [FB_C, IG_C, LI_C],
+        borderColor: BG,
+        borderWidth: 5,
+        hoverOffset: 14
+      }]
+    },
+    options: {
+      cutout: '62%',
+      plugins: legend()
+    }
+  });
+<\/script>
+</body>
+</html>
